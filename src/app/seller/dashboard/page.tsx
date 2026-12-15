@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import Link from 'next/link'
+import { createClient } from '@/lib/supabase/client'
 import { motion } from 'framer-motion'
 import {
   Inbox, Hourglass, MessageSquareReply, Percent, ArrowRight, Store,
@@ -20,6 +21,65 @@ export default function SellerDashboardPage() {
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState('')
 
+  const [newRequestAlert, setNewRequestAlert] =
+    React.useState<(RequestRecipient & { request?: ProductRequest }) | null>(null)
+
+  const [soundEnabled, setSoundEnabled] = React.useState(false)
+  const audioContextRef = React.useRef<AudioContext | null>(null)
+
+  const enableNotificationSound = async () => {
+  try {
+    const AudioContextClass =
+      window.AudioContext || (window as any).webkitAudioContext
+
+    const context = new AudioContextClass()
+
+    await context.resume()
+
+    audioContextRef.current = context
+    setSoundEnabled(true)
+
+    const oscillator = context.createOscillator()
+    const gain = context.createGain()
+
+    oscillator.connect(gain)
+    gain.connect(context.destination)
+
+    oscillator.frequency.value = 880
+    gain.gain.setValueAtTime(0.12, context.currentTime)
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      context.currentTime + 0.3
+    )
+
+    oscillator.start()
+    oscillator.stop(context.currentTime + 0.3)
+  } catch (error) {
+    console.error('Could not enable notification sound:', error)
+  }
+}
+
+const playNotificationSound = () => {
+  const context = audioContextRef.current
+  if (!context || context.state !== 'running') return
+
+  const oscillator = context.createOscillator()
+  const gain = context.createGain()
+
+  oscillator.connect(gain)
+  gain.connect(context.destination)
+
+  oscillator.frequency.value = 880
+  gain.gain.setValueAtTime(0.12, context.currentTime)
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    context.currentTime + 0.3
+  )
+
+  oscillator.start()
+  oscillator.stop(context.currentTime + 0.3)
+}
+
   React.useEffect(() => {
     Promise.all([fetchIncomingRequests(), fetchMyBusiness()])
       .then(([recs, biz]) => {
@@ -29,6 +89,62 @@ export default function SellerDashboardPage() {
       .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load dashboard'))
       .finally(() => setLoading(false))
   }, [])
+
+  React.useEffect(() => {
+  const supabase = createClient()
+  let active = true
+  let channel: ReturnType<typeof supabase.channel> | null = null
+
+  const connectRealtime = async () => {
+    const business = await fetchMyBusiness()
+
+    if (!business || !active) return
+
+    channel = supabase
+      .channel(`seller-requests-${business.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'request_recipients',
+          filter: `seller_id=eq.${business.id}`,
+        },
+        async (payload) => {
+          const newRecipient = payload.new as RequestRecipient
+
+          try {
+            const updatedRequests = await fetchIncomingRequests()
+
+            if (!active) return
+
+            setRecipients(updatedRequests)
+
+            const received = updatedRequests.find(
+              (r) => r.id === newRecipient.id
+            )
+
+            if (received) {
+              setNewRequestAlert(received)
+              playNotificationSound()
+            }
+          } catch (error) {
+            console.error('Realtime request update failed:', error)
+          }
+        }
+      )
+      .subscribe()
+  }
+
+  connectRealtime().catch(console.error)
+
+  return () => {
+    active = false
+    if (channel) {
+      void supabase.removeChannel(channel)
+    }
+  }
+}, [])
 
   const total = recipients.length
   const pending = recipients.filter((r) => r.response_status === 'pending').length
@@ -81,20 +197,76 @@ if (respondedAt) {
 
   return (
     <div className="space-y-8">
+     {newRequestAlert && (
+  <div
+    className="fixed right-5 top-5 z-50 w-[calc(100%-40px)] max-w-sm rounded-xl border border-brand-primary/20 bg-white p-5 shadow-2xl"
+    role="alert"
+  >
+    <div className="flex items-start justify-between gap-3">
       <div>
-        <h1 className="heading-3">{business?.business_name || 'Seller Dashboard'}</h1>
-        <p className="body-sm mt-1">Your business activity at a glance.</p>
-        {business?.verification_status === 'pending' && (
-          <div className="mt-3 rounded-lg bg-warning-light p-3 text-sm text-warning">
-            Your business is pending verification. You'll start receiving customer requests once approved.
-          </div>
-        )}
-        {business?.verification_status === 'rejected' && (
-          <div className="mt-3 rounded-lg bg-error-light p-3 text-sm text-error">
-            Your business application was not approved. Please update your business profile and contact support.
-          </div>
-        )}
+        <p className="text-sm font-semibold text-brand-primary">
+          New customer request!
+        </p>
+        <h3 className="mt-2 font-semibold text-text-primary">
+          {newRequestAlert.request?.product_name || 'New product request'}
+        </h3>
+        <p className="mt-1 text-sm text-text-muted">
+          Quantity: {newRequestAlert.request?.quantity}{' '}
+          {newRequestAlert.request?.unit}
+        </p>
       </div>
+
+      <button
+        onClick={() => setNewRequestAlert(null)}
+        className="text-text-muted hover:text-text-primary"
+        aria-label="Close notification"
+      >
+        ✕
+      </button>
+    </div>
+
+    <Link
+      href={`/seller/requests/${newRequestAlert.request_id}`}
+      onClick={() => setNewRequestAlert(null)}
+      className="mt-4 inline-flex rounded-lg bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+    >
+      View request →
+    </Link>
+  </div>
+)}
+      
+<div>
+  <h1 className="heading-3">
+    {business?.business_name || 'Seller Dashboard'}
+  </h1>
+
+  <p className="body-sm mt-1">
+    Your business activity at a glance.
+  </p>
+
+  {business?.verification_status === 'pending' && (
+    <div className="mt-3 rounded-lg bg-warning-light p-3 text-sm text-warning">
+      Your business is pending verification. You'll start receiving customer requests once approved.
+    </div>
+  )}
+
+  {business?.verification_status === 'rejected' && (
+    <div className="mt-3 rounded-lg bg-error-light p-3 text-sm text-error">
+      Your business application was not approved. Please update your business profile and contact support.
+    </div>
+  )}
+</div>
+
+<button
+  onClick={enableNotificationSound}
+  disabled={soundEnabled}
+  className="mt-3 rounded-lg border border-brand-primary px-4 py-2 text-sm font-semibold text-brand-primary hover:bg-brand-primary/5 disabled:opacity-60"
+>
+  {soundEnabled
+    ? 'Notification sound enabled ✓'
+    : 'Enable notification sound 🔔'}
+</button>
+
 
       {error && (
         <div className="rounded-lg bg-error-light p-4 text-sm text-error" role="alert">{error}</div>
