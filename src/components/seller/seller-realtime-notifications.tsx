@@ -1,4 +1,3 @@
-
 'use client'
 
 import * as React from 'react'
@@ -12,52 +11,15 @@ type IncomingRequest = RequestRecipient & {
 }
 
 const SOUND_STORAGE_KEY = 'nearstock-seller-notification-sound'
+const ACTIVATE_SOUND_EVENT = 'nearstock:activate-notification-sound'
+const SOUND_STATUS_EVENT = 'nearstock:notification-sound-status'
+const GET_SOUND_STATUS_EVENT = 'nearstock:get-notification-sound-status'
 
 export default function SellerRealtimeNotifications() {
   const [alert, setAlert] = React.useState<IncomingRequest | null>(null)
-  const [soundPreference, setSoundPreference] = React.useState(false)
-  const [soundActive, setSoundActive] = React.useState(false)
 
   const audioContextRef = React.useRef<AudioContext | null>(null)
 
-  // Restore the saved sound preference.
-  React.useEffect(() => {
-    const saved = localStorage.getItem(SOUND_STORAGE_KEY) === 'true'
-    setSoundPreference(saved)
-  }, [])
-
-  // Activate sound after a user interaction.
-  const enableSound = async () => {
-    try {
-      const AudioContextClass =
-        window.AudioContext ||
-        (window as Window & { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext
-
-      if (!AudioContextClass) return
-
-      const context =
-        audioContextRef.current || new AudioContextClass()
-
-      audioContextRef.current = context
-
-      if (context.state !== 'running') {
-        await context.resume()
-      }
-
-      setSoundPreference(true)
-      setSoundActive(context.state === 'running')
-      localStorage.setItem(SOUND_STORAGE_KEY, 'true')
-
-      if (context.state === 'running') {
-        playNotificationSound(context)
-      }
-    } catch (error) {
-      console.error('Could not activate notification sound:', error)
-    }
-  }
-
-  // Longer two-tone notification sound.
   const playNotificationSound = (context: AudioContext) => {
     if (context.state !== 'running') return
 
@@ -89,6 +51,73 @@ export default function SellerRealtimeNotifications() {
     playTone(784, now, 0.65)
     playTone(988, now + 0.55, 0.85)
   }
+
+  const enableSound = async () => {
+    try {
+      const AudioContextClass =
+        window.AudioContext ||
+        (window as Window & {
+          webkitAudioContext?: typeof AudioContext
+        }).webkitAudioContext
+
+      if (!AudioContextClass) return
+
+      const context =
+        audioContextRef.current || new AudioContextClass()
+
+      audioContextRef.current = context
+
+      if (context.state !== 'running') {
+        await context.resume()
+      }
+
+      const active = context.state === 'running'
+
+      localStorage.setItem(SOUND_STORAGE_KEY, 'true')
+
+      if (active) {
+        playNotificationSound(context)
+      }
+
+      window.dispatchEvent(
+        new CustomEvent(SOUND_STATUS_EVENT, {
+          detail: {
+            preference: true,
+            active,
+          },
+        })
+      )
+    } catch (error) {
+      console.error('Could not activate notification sound:', error)
+    }
+  }
+
+  // Listen for sound activation requests from the Business Profile page.
+  React.useEffect(() => {
+    const handleActivateSound = () => {
+      void enableSound()
+    }
+
+    const handleGetSoundStatus = () => {
+      window.dispatchEvent(
+        new CustomEvent(SOUND_STATUS_EVENT, {
+          detail: {
+            preference:
+              localStorage.getItem(SOUND_STORAGE_KEY) === 'true',
+            active: audioContextRef.current?.state === 'running',
+          },
+        })
+      )
+    }
+
+    window.addEventListener(ACTIVATE_SOUND_EVENT, handleActivateSound)
+    window.addEventListener(GET_SOUND_STATUS_EVENT, handleGetSoundStatus)
+
+    return () => {
+      window.removeEventListener(ACTIVATE_SOUND_EVENT, handleActivateSound)
+      window.removeEventListener(GET_SOUND_STATUS_EVENT, handleGetSoundStatus)
+    }
+  }, [])
 
   // Shared Realtime subscription for all seller pages.
   React.useEffect(() => {
@@ -161,20 +190,6 @@ export default function SellerRealtimeNotifications() {
 
   return (
     <>
-      <div className="fixed bottom-5 right-5 z-[60]">
-        <button
-          type="button"
-          onClick={enableSound}
-          className="rounded-lg border border-brand-primary bg-white px-4 py-2 text-sm font-semibold text-brand-primary shadow-lg hover:bg-brand-primary/5"
-        >
-          {soundActive
-            ? 'Notification sound enabled ✓'
-            : soundPreference
-              ? 'Activate notification sound 🔔'
-              : 'Enable notification sound 🔔'}
-        </button>
-      </div>
-
       {alert && (
         <div
           className="fixed right-5 top-5 z-[70] w-[calc(100%-40px)] max-w-sm rounded-xl border border-brand-primary/20 bg-white p-5 shadow-2xl"
