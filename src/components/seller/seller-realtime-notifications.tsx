@@ -1,3 +1,4 @@
+
 'use client'
 
 import * as React from 'react'
@@ -17,82 +18,50 @@ const GET_SOUND_STATUS_EVENT = 'nearstock:get-notification-sound-status'
 
 export default function SellerRealtimeNotifications() {
   const [alert, setAlert] = React.useState<IncomingRequest | null>(null)
+  const audioRef = React.useRef<HTMLAudioElement | null>(null)
+  const soundReadyRef = React.useRef(false)
 
-  const audioContextRef = React.useRef<AudioContext | null>(null)
-
-  const playNotificationSound = (context: AudioContext) => {
-    if (context.state !== 'running') return
-
-    const playTone = (
-      frequency: number,
-      startTime: number,
-      duration: number
-    ) => {
-      const oscillator = context.createOscillator()
-      const gain = context.createGain()
-
-      oscillator.type = 'sine'
-      oscillator.frequency.value = frequency
-
-      oscillator.connect(gain)
-      gain.connect(context.destination)
-
-      gain.gain.setValueAtTime(0.001, startTime)
-      gain.gain.linearRampToValueAtTime(0.28, startTime + 0.08)
-      gain.gain.setValueAtTime(0.28, startTime + duration - 0.12)
-      gain.gain.linearRampToValueAtTime(0.001, startTime + duration)
-
-      oscillator.start(startTime)
-      oscillator.stop(startTime + duration)
+  const playNotificationSound = React.useCallback(async () => {
+    if (localStorage.getItem(SOUND_STORAGE_KEY) !== 'true') {
+      return false
     }
 
-    const now = context.currentTime
-
-    playTone(784, now, 0.65)
-    playTone(988, now + 0.55, 0.85)
-  }
-
-  const enableSound = async () => {
     try {
-      const AudioContextClass =
-        window.AudioContext ||
-        (window as Window & {
-          webkitAudioContext?: typeof AudioContext
-        }).webkitAudioContext
-
-      if (!AudioContextClass) return
-
-      const context =
-        audioContextRef.current || new AudioContextClass()
-
-      audioContextRef.current = context
-
-      if (context.state !== 'running') {
-        await context.resume()
+      if (!audioRef.current) {
+        audioRef.current = new Audio('/sounds/nearstock-notification.wav')
+        audioRef.current.preload = 'auto'
       }
 
-      const active = context.state === 'running'
+      const audio = audioRef.current
+      audio.pause()
+      audio.currentTime = 0
+      audio.volume = 1.0
 
-      localStorage.setItem(SOUND_STORAGE_KEY, 'true')
-
-      if (active) {
-        playNotificationSound(context)
-      }
-
-      window.dispatchEvent(
-        new CustomEvent(SOUND_STATUS_EVENT, {
-          detail: {
-            preference: true,
-            active,
-          },
-        })
-      )
+      await audio.play()
+      soundReadyRef.current = true
+      return true
     } catch (error) {
-      console.error('Could not activate notification sound:', error)
+      console.error('Could not play notification sound:', error)
+      soundReadyRef.current = false
+      return false
     }
-  }
+  }, [])
 
-  // Listen for sound activation requests from the Business Profile page.
+  const enableSound = React.useCallback(async () => {
+    localStorage.setItem(SOUND_STORAGE_KEY, 'true')
+
+    const active = await playNotificationSound()
+
+    window.dispatchEvent(
+      new CustomEvent(SOUND_STATUS_EVENT, {
+        detail: {
+          preference: true,
+          active,
+        },
+      })
+    )
+  }, [playNotificationSound])
+
   React.useEffect(() => {
     const handleActivateSound = () => {
       void enableSound()
@@ -102,9 +71,8 @@ export default function SellerRealtimeNotifications() {
       window.dispatchEvent(
         new CustomEvent(SOUND_STATUS_EVENT, {
           detail: {
-            preference:
-              localStorage.getItem(SOUND_STORAGE_KEY) === 'true',
-            active: audioContextRef.current?.state === 'running',
+            preference: localStorage.getItem(SOUND_STORAGE_KEY) === 'true',
+            active: soundReadyRef.current,
           },
         })
       )
@@ -117,9 +85,8 @@ export default function SellerRealtimeNotifications() {
       window.removeEventListener(ACTIVATE_SOUND_EVENT, handleActivateSound)
       window.removeEventListener(GET_SOUND_STATUS_EVENT, handleGetSoundStatus)
     }
-  }, [])
+  }, [enableSound])
 
-  // Shared Realtime subscription for all seller pages.
   React.useEffect(() => {
     const supabase = createClient()
     let active = true
@@ -154,12 +121,7 @@ export default function SellerRealtimeNotifications() {
 
               if (received) {
                 setAlert(received)
-
-                const context = audioContextRef.current
-
-                if (context?.state === 'running') {
-                  playNotificationSound(context)
-                }
+                void playNotificationSound()
               }
             } catch (error) {
               console.error('Realtime notification update failed:', error)
@@ -186,7 +148,7 @@ export default function SellerRealtimeNotifications() {
         void supabase.removeChannel(channel)
       }
     }
-  }, [])
+  }, [playNotificationSound])
 
   return (
     <>
@@ -206,8 +168,7 @@ export default function SellerRealtimeNotifications() {
               </h3>
 
               <p className="mt-1 text-sm text-gray-600">
-                Quantity: {alert.request?.quantity}{' '}
-                {alert.request?.unit}
+                Quantity: {alert.request?.quantity} {alert.request?.unit}
               </p>
             </div>
 
