@@ -112,6 +112,7 @@ const playNotificationSound = () => {
         },
         async (payload) => {
           const newRecipient = payload.new as RequestRecipient
+          console.log('NEW REQUEST EVENT RECEIVED:', payload)
 
           try {
             const updatedRequests = await fetchIncomingRequests()
@@ -133,7 +134,13 @@ const playNotificationSound = () => {
           }
         }
       )
-      .subscribe()
+      .subscribe((status, err) => {
+  console.log('NearStock Realtime status:', status)
+
+  if (err) {
+    console.error('NearStock Realtime error:', err)
+  }
+})
   }
 
   connectRealtime().catch(console.error)
