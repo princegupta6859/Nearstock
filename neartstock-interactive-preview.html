@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NearStock — Interactive Platform Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#C96B45; --primary-hover:#B85D3D;
+    --heading:#342A25; --bg:#FAF6EF; --card:#FFFFFF;
+    --sand:#E9DDCC; --sand-light:#F5EFE2; --muted:#8B817A; --border:#E8DED3;
+    --success:#557A60; --success-light:#E8F0EB;
+    --warning:#D69A42; --warning-light:#FDF6E8;
+    --error:#C44F4F; --error-light:#FDEEEE;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--heading);line-height:1.6}
+  h1,h2,h3,h4{font-family:'Manrope',sans-serif;letter-spacing:-.02em}
+
+  .container{max-width:1200px;margin:0 auto;padding:0 24px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;border:none;font-family:'Inter',sans-serif;text-decoration:none}
+  .btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(201,107,69,.3)}
+  .btn-primary:hover{transform:translateY(-2px);background:var(--primary-hover)}
+  .btn-secondary{background:var(--sand);color:var(--heading)}
+  .btn-secondary:hover{background:#DCC8B2}
+  .btn-outline{background:transparent;color:var(--primary);border:2px solid var(--primary)}
+  .btn-outline:hover{background:rgba(201,107,69,.08)}
+  .btn-danger{background:var(--error);color:#fff}
+
+  /* TOP APP BAR / DEMO SWITCHER */
+  .demo-bar{background:#342A25;color:#fff;padding:10px 20px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .demo-bar .switcher{display:flex;gap:6px;background:rgba(255,255,255,.1);padding:3px;border-radius:8px}
+  .demo-bar button{background:transparent;border:none;color:rgba(255,255,255,.7);padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+  .demo-bar button.active{background:var(--primary);color:#fff}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:40;background:rgba(250,246,239,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:'Manrope',sans-serif;font-weight:800;font-size:20px;cursor:pointer}
+  .logo-mark{width:36px;height:36px;background:var(--primary);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+  .nav-links{display:flex;gap:24px;list-style:none}
+  .nav-links button,.nav-links a{background:none;border:none;cursor:pointer;text-decoration:none;color:#554E48;font-size:14px;font-weight:500;font-family:'Inter',sans-serif;transition:color .2s}
+  .nav-links button:hover,.nav-links a:hover{color:var(--primary)}
+  .nav-links button.active,.nav-links a.active{color:var(--primary);font-weight:600}
+
+  /* VIEWS */
+  .view{display:none;padding:40px 0 80px}
+  .view.active{display:block}
+
+  /* CARDS & LAYOUTS */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;box-shadow:0 1px 3px rgba(52,42,37,.08);transition:all .2s}
+  .card:hover{box-shadow:0 6px 20px rgba(52,42,37,.08)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:600}
+  .badge-success{background:var(--success-light);color:var(--success)}
+  .badge-warning{background:var(--warning-light);color:var(--warning)}
+  .badge-error{background:var(--error-light);color:var(--error)}
+  .badge-primary{background:rgba(201,107,69,.1);color:var(--primary)}
+  .badge-neutral{background:var(--sand);color:var(--muted)}
+
+  input,select,textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:11px 14px;font-size:14px;font-family:'Inter',sans-serif;background:var(--bg);color:var(--heading)}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(201,107,69,.3);border-color:var(--primary)}
+  label{display:block;margin-bottom:6px;font-size:13px;font-weight:600}
+
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(52,42,37,.5);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal-overlay.active{display:flex}
+  .modal{background:var(--card);border-radius:18px;border:1px solid var(--border);width:100%;max-width:640px;padding:32px;box-shadow:0 20px 40px rgba(52,42,37,.2);position:relative;animation:slideUp .3s ease-out}
+  @keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .close-btn{position:absolute;top:20px;right:20px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)}
+
+  /* STATS */
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;justify-content:space-between;align-items:center}
+  .stat-card .num{font-size:28px;font-weight:800;font-family:'Manrope',sans-serif;margin-top:4px}
+  .stat-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
+
+  /* HERO */
+  .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+  .hero h1{font-size:48px;font-weight:800;line-height:1.1;margin-bottom:20px}
+  .hero h1 em{color:var(--primary);font-style:normal}
+
+  @media(max-width:960px){
+    .hero-grid,.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+    .hero h1{font-size:36px}
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP DEMO APP BAR -->
+<div class="demo-bar">
+  <span>🧪 <strong>NearStock Interactive Platform Preview</strong> (Greater Noida Launch)</span>
+  <div class="switcher" role="tablist">
+    <button class="active" onclick="switchView('home', this)">1. Public Home</button>
+    <button onclick="switchView('buyer', this)">2. Buyer Dashboard</button>
+    <button onclick="switchView('seller', this)">3. Seller Dashboard</button>
+    <button onclick="switchView('admin', this)">4. Admin Panel</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="container nav-inner">
+    <div class="logo" onclick="switchView('home', document.querySelector('.demo-bar button'))">
+      <div class="logo-mark">📦</div>NearStock
+    </div>
+    <ul class="nav-links">
+      <li><button class="active" onclick="switchView('home', document.querySelectorAll('.demo-bar button')[0])">Home</button></li>
+      <li><button onclick="switchView('buyer', document.querySelectorAll('.demo-bar button')[1])">Buyer Experience</button></li>
+      <li><button onclick="switchView('seller', document.querySelectorAll('.demo-bar button')[2])">Seller Experience</button></li>
+      <li><button onclick="switchView('admin', document.querySelectorAll('.demo-bar button')[3])">Admin Control</button></li>
+    </ul>
+    <div>
+      <button class="btn btn-primary" style="padding:8px 16px" onclick="openModal('new-request-modal')">+ New Product Request</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ================================= VIEW 1: HOME ================================= -->
+<div id="view-home" class="view active">
+  <div class="container">
+    <div class="hero-grid" style="padding:40px 0 80px">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(201,107,69,.1);color:var(--primary);padding:6px 14px;border-radius:99px;font-size:13px;font-weight:600;margin-bottom:20px">📍 Greater Noida Hardware Pilot</div>
+        <h1>Find it <em>before</em> you visit.</h1>
+        <p style="color:var(--muted);font-size:17px;margin-bottom:28px">Stop visiting multiple shops to find what you need. Submit a request, compare nearby seller offers, and contact shops directly.</p>
+        <div style="display:flex;gap:14px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="switchView('buyer', document.querySelectorAll('.demo-bar button')[1])">Open Buyer Dashboard →</button>
+          <button class="btn btn-secondary" onclick="switchView('seller', document.querySelectorAll('.demo-bar button')[2])">Open Seller Dashboard</button>
+        </div>
+      </div>
+      <div class="card" style="background:var(--card);padding:30px">
+        <h3 style="margin-bottom:16px">Quick Product Search</h3>
+        <div style="display:grid;gap:12px">
+          <div><label>Product needed</label><input placeholder="e.g. CPVC pipe elbow 25mm"></div>
+          <div><label>Category</label><select><option>Hardware & Plumbing</option><option>Electrical (Coming Soon)</option></select></div>
+          <div><label>Search Radius</label><select><option>Within 10 km</option><option>Within 15 km</option><option>City-wide (Greater Noida)</option></select></div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px" onclick="openModal('new-request-modal')">Submit Request to Nearby Shops</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <div style="margin-top:40px">
+      <div style="text-align:center;max-width:600px;margin:0 auto 40px">
+        <span style="color:var(--primary);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em">Why NearStock</span>
+        <h2 style="font-size:32px;margin-top:8px">Designed for local discovery, not online checkout</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div style="font-size:28px;margin-bottom:12px">⏱️</div>
+          <h3>Save unnecessary travel</h3>
+          <p style="color:var(--muted);font-size:14px;margin-top:6px">Know which shop has your item in stock before stepping out of the house.</p>
+        </div>
+        <div class="card">
+          <div style="font-size:28px;margin-bottom:12px">📊</div>
+          <h3>Compare multiple offers</h3>
+          <p style="color:var(--muted);font-size:14px;margin-top:6px">Never rely on a single store. See price, available quantity, and distance side-by-side.</p>
+        </div>
+        <div class="card">
+          <div style="font-size:28px;margin-bottom:12px">🤝</div>
+          <h3>Direct shop contact</h3>
+          <p style="color:var(--muted);font-size:14px;margin-top:6px">Connect directly with the shop owner via phone call or WhatsApp. No middlemen.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================= VIEW 2: BUYER ================================= -->
+<div id="view-buyer" class="view">
+  <div class="container space-y-6">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:16px">
+      <div>
+        <span class="badge badge-primary">Buyer Role</span>
+        <h2 style="font-size:28px;margin-top:4px">Buyer Dashboard & Request Tracker</h2>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('new-request-modal')">+ New Product Request</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid-4" style="margin-bottom:28px">
+      <div class="stat-card"><div><p style="color:var(--muted);font-size:13px">Active Requests</p><div class="num">2</div></div><div class="stat-icon" style="background:rgba(201,107,69,.1);color:var(--primary)">📦</div></div>
+      <div class="stat-card"><div><p style="color:var(--muted);font-size:13px">Offers Received</p><div class="num">5</div></div><div class="stat-icon" style="background:var(--success-light);color:var(--success)">💬</div></div>
+      <div class="stat-card"><div><p style="color:var(--muted);font-size:13px">Sellers Notified</p><div class="num">8</div></div><div class="stat-icon" style="background:var(--warning-light);color:var(--warning)">🔔</div></div>
+      <div class="stat-card"><div><p style="color:var(--muted);font-size:13px">Completed</p><div class="num">3</div></div><div class="stat-icon" style="background:var(--sand);color:var(--heading)">✅</div></div>
+    </div>
+
+    <!-- Active Request Detail with Offer Comparison -->
+    <div class="card" style="border-color:var(--primary);margin-bottom:28px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap;gap:12px">
+        <div>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px">
+            <span class="badge badge-success">Offers Received</span>
+            <span style="font-size:12px;color:var(--muted)">REQ-89F2A · Hardware & Plumbing</span>
+          </div>
+          <h3 style="font-size:22px">CPVC Pipe Elbow 25mm (Ashirvad)</h3>
+          <p style="font-size:13px;color:var(--muted);margin-top:2px">Qty: 10 pcs · Location: Pari Chowk, Greater Noida · Expires in: <strong>18 mins</strong></p>
+        </div>
+        <button class="btn btn-outline" style="padding:6px 14px;font-size:12px" onclick="alert('Request cancelled successfully.')">Cancel Request</button>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:20px;margin-top:16px">
+        <h4 style="font-size:16px;margin-bottom:14px">Nearby Seller Offers (3 responses) — Compare & Connect</h4>
+        <div class="grid-3">
+          <!-- Offer 1 -->
+          <div class="card" style="border-color:var(--success)">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+              <strong>Sharma Hardware</strong>
+              <span class="badge badge-success">Exact Match</span>
+            </div>
+            <p style="font-size:20px;font-weight:800;color:var(--primary);font-family:'Manrope',sans-serif">₹250 <span style="font-size:12px;font-weight:normal;color:var(--muted)">for 10 pcs</span></p>
+            <p style="font-size:13px;color:var(--muted);margin:6px 0">Qty available: 25 pcs · ~1.2 km away</p>
+            <p style="font-size:12px;background:var(--sand-light);padding:8px;border-radius:6px;margin:8px 0">"In stock right now. Come anytime before 8 PM."</p>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="btn btn-primary" style="flex:1;padding:8px;font-size:12px;justify-content:center" onclick="alert('Calling Sharma Hardware: +91 98765 43210')">📞 Call</button>
+              <button class="btn btn-secondary" style="flex:1;padding:8px;font-size:12px;justify-content:center" onclick="alert('Opening WhatsApp chat with Sharma Hardware')">💬 WhatsApp</button>
+            </div>
+          </div>
+
+          <!-- Offer 2 -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+              <strong>Gupta Sanitary Ware</strong>
+              <span class="badge badge-success">Exact Match</span>
+            </div>
+            <p style="font-size:20px;font-weight:800;color:var(--primary);font-family:'Manrope',sans-serif">₹270 <span style="font-size:12px;font-weight:normal;color:var(--muted)">for 10 pcs</span></p>
+            <p style="font-size:13px;color:var(--muted);margin:6px 0">Qty available: 15 pcs · ~2.4 km away</p>
+            <p style="font-size:12px;background:var(--sand-light);padding:8px;border-radius:6px;margin:8px 0">"Available in store. Free delivery for bulk orders."</p>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="btn btn-primary" style="flex:1;padding:8px;font-size:12px;justify-content:center" onclick="alert('Calling Gupta Sanitary: +91 98765 43211')">📞 Call</button>
+              <button class="btn btn-secondary" style="flex:1;padding:8px;font-size:12px;justify-content:center" onclick="alert('Opening WhatsApp chat')">💬 WhatsApp</button>
+            </div>
+          </div>
+
+          <!-- Offer 3 (Alternative) -->
+          <div class="card" style="border-color:var(--warning)">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+              <strong>Verma Pipes</strong>
+              <span class="badge badge-warning">Alternative Offered</span>
+            </div>
+            <p style="font-size:20px;font-weight:800;color:var(--primary);font-family:'Manrope',sans-serif">₹220 <span style="font-size:12px;font-weight:normal;color:var(--muted)">for 10 pcs</span></p>
+            <p style="font-size:13px;color:var(--muted);margin:6px 0">Qty available: 40 pcs · ~3.1 km away</p>
+            <p style="font-size:12px;background:var(--warning-light);padding:8px;border-radius:6px;margin:8px 0">"Exact Ashirvad out of stock. Offered Astral brand substitute."</p>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="btn btn-primary" style="flex:1;padding:8px;font-size:12px;justify-content:center" onclick="alert('Calling Verma Pipes')">📞 Call</button>
+              <button class="btn btn-secondary" style="flex:1;padding:8px;font-size:12px;justify-content:center" onclick="alert('Opening WhatsApp')">💬 WhatsApp</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================= VIEW 3: SELLER ================================= -->
+<div id="view-seller" class="view">
+  <div class="container space-y-6">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:16px">
+      <div>
+        <span class="badge badge-success">Verified Shop Owner</span>
+        <h2 style="font-size:28px;margin-top:4px">Sharma Hardware & Pipes — Seller Dashboard</h2>
+      </div>
+      <button class="btn btn-primary" onclick="alert('Opening Business Profile settings')">Edit Store Profile</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid-4" style="margin-bottom:28px">
+      <div class="stat-card"><div><p style="color:var(--muted);font-size:13px">Requests Received</p><div class="num">14</div></div><div class="stat-icon" style="background:rgba(201,107,69,.1);color:var(--primary)">📥</div></div>
+      <div class="stat-card"><div><p style="color:var(--muted);font-size:13px">Response Rate</p><div class="num">92%</div></div><div class="stat-icon" style="background:var(--success-light);color:var(--success)">📈</div></div>
+      <div class="stat-card"><div><p style="color:var(--muted);font-size:13px">Avg. Response Time</p><div class="num">2.4m</div></div><div class="stat-icon" style="background:var(--warning-light);color:var(--warning)">⚡</div></div>
+      <div class="stat-card"><div><p style="color:var(--muted);font-size:13px">Contact Clicks</p><div class="num">38</div></div><div class="stat-icon" style="background:var(--sand);color:var(--heading)">📞</div></div>
+    </div>
+
+    <!-- Incoming requests requiring response -->
+    <div class="card">
+      <h3 style="font-size:20px;margin-bottom:16px">Incoming Customer Requests (Awaiting Your Response)</h3>
+      <div style="display:grid;gap:16px">
+        <!-- Request 1 -->
+        <div style="border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;background:var(--bg)">
+          <div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px">
+              <span class="badge badge-warning">Needs Response · 12m left</span>
+              <span style="font-size:12px;color:var(--muted)">Hardware & Plumbing · ~1.2 km away</span>
+            </div>
+            <h4 style="font-size:18px">Brass Gate Valve 1 inch (Leader brand)</h4>
+            <p style="font-size:13px;color:var(--muted);margin-top:2px">Qty needed: 2 pcs · Specifications: Heavy duty for water pump line</p>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-secondary" style="background:var(--error-light);color:var(--error)" onclick="alert('Marked as unavailable for this customer.')">Mark Unavailable</button>
+            <button class="btn btn-secondary" onclick="alert('Suggested alternative product form opened.')">Suggest Alternative</button>
+            <button class="btn btn-primary" onclick="openModal('respond-modal')">Confirm Available & Price</button>
+          </div>
+        </div>
+
+        <!-- Request 2 -->
+        <div style="border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+          <div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px">
+              <span class="badge badge-success">Offer Submitted</span>
+              <span style="font-size:12px;color:var(--muted)">Hardware & Plumbing · ~1.2 km away</span>
+            </div>
+            <h4 style="font-size:18px">CPVC Pipe Elbow 25mm</h4>
+            <p style="font-size:13px;color:var(--muted);margin-top:2px">Your offer: ₹250 (In stock, 25 pcs)</p>
+          </div>
+          <span style="font-size:13px;color:var(--success);font-weight:600">✓ Waiting for buyer visit/call</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================= VIEW 4: ADMIN ================================= -->
+<div id="view-admin" class="view">
+  <div class="container space-y-6">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:16px">
+      <div>
+        <span class="badge badge-error">Platform Superadmin</span>
+        <h2 style="font-size:28px;margin-top:4px">NearStock Control Center & Verification Panel</h2>
+      </div>
+      <button class="btn btn-primary" onclick="alert('New category creation modal opened.')">+ Add Product Category</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid-4" style="margin-bottom:28px">
+      <div class="stat-card"><div><p style="color:var(--muted);font-size:13px">Total Buyers</p><div class="num">142</div></div><div class="stat-icon" style="background:rgba(201,107,69,.1);color:var(--primary)">👤</div></div>
+      <div class="stat-card"><div><p style="color:var(--muted);font-size:13px">Verified Sellers</p><div class="num">24</div></div><div class="stat-icon" style="background:var(--success-light);color:var(--success)">🏪</div></div>
+      <div class="stat-card"><div><p style="color:var(--muted);font-size:13px">Pending Verifications</p><div class="num">3</div></div><div class="stat-icon" style="background:var(--warning-light);color:var(--warning)">⏳</div></div>
+      <div class="stat-card"><div><p style="color:var(--muted);font-size:13px">Total Requests</p><div class="num">310</div></div><div class="stat-icon" style="background:var(--sand);color:var(--heading)">📊</div></div>
+    </div>
+
+    <!-- Pending Seller Approvals -->
+    <div class="card" style="margin-bottom:28px">
+      <h3 style="font-size:20px;margin-bottom:16px">Pending Seller Registrations (Action Required)</h3>
+      <div style="display:grid;gap:12px">
+        <div style="border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+          <div>
+            <strong>Aggarwal Electrical & Hardware</strong>
+            <p style="font-size:13px;color:var(--muted)">Sector Beta-1, Greater Noida · Phone: +91 98765 43219 · Categories: Hardware, Electrical</p>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-secondary" style="background:var(--error-light);color:var(--error);padding:6px 12px;font-size:12px" onclick="alert('Seller rejected.')">Reject</button>
+            <button class="btn btn-primary" style="padding:6px 12px;font-size:12px" onclick="alert('Seller approved successfully!')">Approve Shop</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categories -->
+    <div class="card">
+      <h3 style="font-size:20px;margin-bottom:16px">Platform Categories Management</h3>
+      <div class="grid-3">
+        <div class="card" style="background:var(--bg)">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong>Hardware & Plumbing</strong><span class="badge badge-success">Active · Launch</span></div>
+          <p style="font-size:13px;color:var(--muted)">Greater Noida pilot category</p>
+        </div>
+        <div class="card" style="background:var(--bg)">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong>Electrical Supplies</strong><span class="badge badge-neutral">Inactive</span></div>
+          <p style="font-size:13px;color:var(--muted)">Ready to activate anytime</p>
+          <button class="btn btn-outline" style="margin-top:10px;padding:4px 10px;font-size:11px" onclick="alert('Category activated!')">Activate Category</button>
+        </div>
+        <div class="card" style="background:var(--bg)">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong>Automobile Parts</strong><span class="badge badge-neutral">Inactive</span></div>
+          <p style="font-size:13px;color:var(--muted)">Future expansion category</p>
+          <button class="btn btn-outline" style="margin-top:10px;padding:4px 10px;font-size:11px" onclick="alert('Category activated!')">Activate Category</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================= MODALS ================================= -->
+<!-- New Request Modal -->
+<div id="new-request-modal" class="modal-overlay">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal('new-request-modal')">&times;</button>
+    <h3 style="font-size:22px;margin-bottom:6px">Submit Product Request</h3>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:20px">Your request will be matched with nearby verified shops instantly.</p>
+    <div style="display:grid;gap:14px">
+      <div><label>Product Name</label><input placeholder="e.g. PVC ball valve 1 inch"></div>
+      <div class="grid-2" style="gap:14px">
+        <div><label>Category</label><select><option>Hardware & Plumbing</option></select></div>
+        <div><label>Quantity & Unit</label><input placeholder="e.g. 5 pcs"></div>
+      </div>
+      <div><label>Brand Preference (Optional)</label><input placeholder="e.g. Supreme, Prince"></div>
+      <div><label>Location / Area</label><input value="Pari Chowk, Greater Noida"></div>
+      <div><label>Search Radius</label><select><option>10 km (Recommended)</option><option>15 km</option><option>25 km (City-wide)</option></select></div>
+      <button class="btn btn-primary" style="justify-content:center;margin-top:8px" onclick="closeModal('new-request-modal'); alert('Request successfully submitted! Switching to Buyer Dashboard to view it.'); switchView('buyer', document.querySelectorAll('.demo-bar button')[1])">Send Request to Nearby Sellers</button>
+    </div>
+  </div>
+</div>
+
+<!-- Respond Modal -->
+<div id="respond-modal" class="modal-overlay">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal('respond-modal')">&times;</button>
+    <h3 style="font-size:22px;margin-bottom:6px">Confirm Product Availability</h3>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:20px">Request: Brass Gate Valve 1 inch · Customer is ~1.2 km away.</p>
+    <div style="display:grid;gap:14px">
+      <div><label>Confirmed Product Name / Brand</label><input value="Leader Brass Gate Valve 1 inch"></div>
+      <div class="grid-2" style="gap:14px">
+        <div><label>Price (₹)</label><input type="number" placeholder="e.g. 450"></div>
+        <div><label>Available Quantity</label><input type="number" placeholder="e.g. 8"></div>
+      </div>
+      <div><label>Notes for Buyer</label><textarea placeholder="e.g. Available in store. Parking available." rows="3"></textarea></div>
+      <button class="btn btn-primary" style="justify-content:center;margin-top:8px" onclick="closeModal('respond-modal'); alert('Offer submitted successfully! Buyer notified in real-time.'); switchView('seller', document.querySelectorAll('.demo-bar button')[2])">Submit Offer to Buyer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchView(viewName, btnEl) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + viewName).classList.add('active');
+
+    // Update demo bar switcher
+    document.querySelectorAll('.demo-bar button').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+
+    // Update nav links
+    document.querySelectorAll('.nav-links button').forEach((b, i) => {
+      if ((viewName === 'home' && i === 0) || (viewName === 'buyer' && i === 1) || (viewName === 'seller' && i === 2) || (viewName === 'admin' && i === 3)) {
+        b.classList.add('active');
+      } else {
+        b.classList.remove('active');
+      }
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('active');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+  }
+</script>
+
+</body>
+</html>

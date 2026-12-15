@@ -1,0 +1,260 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-manrope: 'Manrope', system-ui, sans-serif;
+    --font-inter: 'Inter', system-ui, sans-serif;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply bg-background font-body text-text-primary antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading font-semibold tracking-tight text-text-primary;
+  }
+
+  ::selection {
+    @apply bg-brand-primary/20 text-text-primary;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-primary ring-offset-2 ring-offset-background;
+  }
+}
+
+@layer components {
+  .container-main {
+    @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .section {
+    @apply py-16 sm:py-24 lg:py-32;
+  }
+
+  .section-sm {
+    @apply py-12 sm:py-16 lg:py-20;
+  }
+
+  .heading-1 {
+    @apply text-4xl sm:text-5xl lg:text-6xl font-heading font-bold tracking-tight text-text-primary;
+  }
+
+  .heading-2 {
+    @apply text-3xl sm:text-4xl font-heading font-semibold tracking-tight text-text-primary;
+  }
+
+  .heading-3 {
+    @apply text-2xl sm:text-3xl font-heading font-semibold tracking-tight text-text-primary;
+  }
+
+  .heading-4 {
+    @apply text-xl sm:text-2xl font-heading font-semibold tracking-tight text-text-primary;
+  }
+
+  .body-lg {
+    @apply text-lg text-text-secondary leading-relaxed;
+  }
+
+  .body {
+    @apply text-base text-text-secondary leading-relaxed;
+  }
+
+  .body-sm {
+    @apply text-sm text-text-muted leading-normal;
+  }
+
+  .caption {
+    @apply text-xs text-text-muted leading-normal;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-btn px-5 py-3 text-sm font-medium transition-all duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-primary {
+    @apply btn bg-brand-primary text-white shadow-btn hover:shadow-btn-hover hover:-translate-y-0.5 active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply btn bg-sand-200 text-text-primary hover:bg-sand-300 hover:-translate-y-0.5 active:scale-[0.98];
+  }
+
+  .btn-outline {
+    @apply btn border-2 border-brand-primary text-brand-primary bg-transparent hover:bg-brand-primary/10 hover:-translate-y-0.5 active:scale-[0.98];
+  }
+
+  .btn-ghost {
+    @apply btn text-text-secondary hover:bg-sand-100 hover:text-text-primary active:scale-[0.98];
+  }
+
+  .btn-danger {
+    @apply btn bg-error text-white hover:bg-error/90 hover:-translate-y-0.5 active:scale-[0.98];
+  }
+
+  .btn-sm {
+    @apply px-3 py-2 text-xs gap-1.5;
+  }
+
+  .btn-lg {
+    @apply px-7 py-4 text-base gap-2;
+  }
+
+  .input {
+    @apply w-full rounded-input border border-border bg-background px-4 py-3 text-text-primary placeholder-text-muted transition-all duration-fast focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .input-error {
+    @apply border-error focus:border-error focus:ring-error/20;
+  }
+
+  .label {
+    @apply block mb-1.5 text-sm font-medium text-text-primary;
+  }
+
+  .card {
+    @apply rounded-card bg-card border border-border shadow-card transition-all duration-normal hover:shadow-card-hover;
+  }
+
+  .card-hover {
+    @apply card hover:-translate-y-1;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .badge-primary {
+    @apply badge bg-brand-primary/10 text-brand-primary;
+  }
+
+  .badge-success {
+    @apply badge bg-success-light text-success;
+  }
+
+  .badge-warning {
+    @apply badge bg-warning-light text-warning;
+  }
+
+  .badge-error {
+    @apply badge bg-error-light text-error;
+  }
+
+  .badge-neutral {
+    @apply badge bg-sand-200 text-text-secondary;
+  }
+
+  .link {
+    @apply text-brand-primary hover:text-brand-primary-hover underline underline-offset-2 transition-colors duration-fast;
+  }
+
+  .skeleton {
+    @apply animate-shimmer bg-gradient-to-r from-sand-200 via-sand-100 to-sand-200 bg-[length:200%_100%] rounded;
+  }
+
+  .divider {
+    @apply h-px bg-border;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .animate-in {
+    animation: fadeIn 0.3s ease-out forwards;
+  }
+
+  .slide-up-in {
+    animation: slideUp 0.4s ease-out forwards;
+  }
+
+  .delay-100 {
+    animation-delay: 100ms;
+  }
+
+  .delay-200 {
+    animation-delay: 200ms;
+  }
+
+  .delay-300 {
+    animation-delay: 300ms;
+  }
+
+  .delay-400 {
+    animation-delay: 400ms;
+  }
+
+  .delay-500 {
+    animation-delay: 500ms;
+  }
+}
+
+/* Leaflet map styles */
+
+/*
+ * Radix Select sets `pointer-events: none` on <body> while its popup is open.
+ * If the popup unmounts mid re-render (e.g. step transitions in a wizard),
+ * that inline style can be left behind, freezing every in-flow element —
+ * including the wizard's Continue button. This rule restores clickability:
+ * it only takes effect while Radix has actually set the lock, and Radix
+ * portal content re-enables pointer-events on itself, so dropdown behaviour
+ * is unaffected.
+ */
+body[data-radix-select-locked][style*="pointer-events: none"] {
+  pointer-events: auto !important;
+}
+
+.leaflet-container {
+  @apply rounded-card;
+}
+
+.leaflet-popup-content-wrapper {
+  @apply rounded-card shadow-card-hover;
+}
+
+.leaflet-popup-content {
+  @apply p-2 text-text-primary;
+}
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+  @apply bg-card border border-border text-text-primary hover:bg-sand-100 transition-colors;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  @apply w-2 h-2;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-sand-300 rounded-full hover:bg-sand-400;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
