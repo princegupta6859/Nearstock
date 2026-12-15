@@ -3,6 +3,7 @@
 
 import * as React from 'react'
 import Link from 'next/link'
+import { AnimatePresence, motion } from 'framer-motion'
 import { createClient } from '@/lib/supabase/client'
 import { fetchIncomingRequests, fetchMyBusiness } from '@/lib/api'
 import type { RequestRecipient, ProductRequest } from '@/lib/types'
@@ -18,9 +19,11 @@ const GET_SOUND_STATUS_EVENT = 'nearstock:get-notification-sound-status'
 
 export default function SellerRealtimeNotifications() {
   const [alert, setAlert] = React.useState<IncomingRequest | null>(null)
+
   const audioRef = React.useRef<HTMLAudioElement | null>(null)
   const soundReadyRef = React.useRef(false)
 
+  // Play the custom NearStock notification sound
   const playNotificationSound = React.useCallback(async () => {
     if (localStorage.getItem(SOUND_STORAGE_KEY) !== 'true') {
       return false
@@ -28,16 +31,20 @@ export default function SellerRealtimeNotifications() {
 
     try {
       if (!audioRef.current) {
-        audioRef.current = new Audio('/sounds/nearstock-notification.wav')
+        audioRef.current = new Audio(
+          '/sounds/nearstock-notification.wav'
+        )
         audioRef.current.preload = 'auto'
       }
 
       const audio = audioRef.current
+
       audio.pause()
       audio.currentTime = 0
       audio.volume = 1.0
 
       await audio.play()
+
       soundReadyRef.current = true
       return true
     } catch (error) {
@@ -47,6 +54,7 @@ export default function SellerRealtimeNotifications() {
     }
   }, [])
 
+  // Enable notification sound from Business Profile
   const enableSound = React.useCallback(async () => {
     localStorage.setItem(SOUND_STORAGE_KEY, 'true')
 
@@ -62,6 +70,7 @@ export default function SellerRealtimeNotifications() {
     )
   }, [playNotificationSound])
 
+  // Listen for sound activation and status requests
   React.useEffect(() => {
     const handleActivateSound = () => {
       void enableSound()
@@ -71,7 +80,8 @@ export default function SellerRealtimeNotifications() {
       window.dispatchEvent(
         new CustomEvent(SOUND_STATUS_EVENT, {
           detail: {
-            preference: localStorage.getItem(SOUND_STORAGE_KEY) === 'true',
+            preference:
+              localStorage.getItem(SOUND_STORAGE_KEY) === 'true',
             active: soundReadyRef.current,
           },
         })
@@ -82,13 +92,21 @@ export default function SellerRealtimeNotifications() {
     window.addEventListener(GET_SOUND_STATUS_EVENT, handleGetSoundStatus)
 
     return () => {
-      window.removeEventListener(ACTIVATE_SOUND_EVENT, handleActivateSound)
-      window.removeEventListener(GET_SOUND_STATUS_EVENT, handleGetSoundStatus)
+      window.removeEventListener(
+        ACTIVATE_SOUND_EVENT,
+        handleActivateSound
+      )
+      window.removeEventListener(
+        GET_SOUND_STATUS_EVENT,
+        handleGetSoundStatus
+      )
     }
   }, [enableSound])
 
+  // Global Supabase Realtime subscription
   React.useEffect(() => {
     const supabase = createClient()
+
     let active = true
     let channel: ReturnType<typeof supabase.channel> | null = null
 
@@ -124,21 +142,33 @@ export default function SellerRealtimeNotifications() {
                 void playNotificationSound()
               }
             } catch (error) {
-              console.error('Realtime notification update failed:', error)
+              console.error(
+                'Realtime notification update failed:',
+                error
+              )
             }
           }
         )
         .subscribe((status, error) => {
-          console.log('NearStock shared Realtime status:', status)
+          console.log(
+            'NearStock shared Realtime status:',
+            status
+          )
 
           if (error) {
-            console.error('NearStock shared Realtime error:', error)
+            console.error(
+              'NearStock shared Realtime error:',
+              error
+            )
           }
         })
     }
 
     connectRealtime().catch((error) => {
-      console.error('Could not connect seller notifications:', error)
+      console.error(
+        'Could not connect seller notifications:',
+        error
+      )
     })
 
     return () => {
@@ -150,47 +180,98 @@ export default function SellerRealtimeNotifications() {
     }
   }, [playNotificationSound])
 
+  // Notification UI
   return (
-    <>
+    <AnimatePresence>
       {alert && (
-        <div
-          className="fixed right-5 top-5 z-[70] w-[calc(100%-40px)] max-w-sm rounded-xl border border-brand-primary/20 bg-white p-5 shadow-2xl"
+        <motion.div
+          initial={{ opacity: 0, x: 45, scale: 0.94 }}
+          animate={{ opacity: 1, x: 0, scale: 1 }}
+          exit={{ opacity: 0, x: 35, scale: 0.96 }}
+          transition={{
+            type: 'spring',
+            stiffness: 320,
+            damping: 25,
+          }}
+          className="fixed right-5 top-5 z-[70] w-[calc(100%-40px)] max-w-sm overflow-hidden rounded-2xl border border-[#D9C5B5] bg-[#E9DDD2]/95 shadow-2xl shadow-[#4A3025]/20 ring-1 ring-white/60 backdrop-blur-xl"
           role="alert"
         >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-sm font-bold text-brand-primary">
-                New product request!
-              </p>
+          {/* Top accent line */}
+          <div className="h-1.5 w-full bg-gradient-to-r from-[#A34527] via-[#C76B43] to-[#E49A6C]" />
 
-              <h3 className="mt-2 font-semibold text-gray-900">
+          <div className="p-5">
+            {/* Notification header */}
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-[#D6B9A5] bg-[#D8BBA6] text-[#813D27] shadow-sm">
+                  <span className="absolute -right-1 -top-1 h-3 w-3 animate-ping rounded-full bg-[#C76B43]/70" />
+                  <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-[#E9DDD2] bg-[#A34527]" />
+                  <span className="text-xl">🔔</span>
+                </div>
+
+                <div>
+                  <p className="text-base font-extrabold tracking-tight text-[#28201D]">
+                    NearStock
+                  </p>
+                  <p className="text-xs font-semibold text-[#66534A]">
+                    Seller notifications
+                  </p>
+                </div>
+              </div>
+
+              <span className="rounded-full border border-[#D9B49E] bg-[#F4D5C3] px-2.5 py-1 text-[10px] font-extrabold tracking-wider text-[#963F20]">
+                NEW REQUEST
+              </span>
+            </div>
+
+            {/* Request details */}
+            <div className="mt-5 rounded-xl border border-[#D8C3B5] bg-[#F5EEE8] p-4 shadow-sm">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#B95735]" />
+
+                <p className="text-sm font-extrabold text-[#A34527]">
+                  New product request received!
+                </p>
+              </div>
+
+              <h3 className="mt-3 text-lg font-extrabold leading-snug text-[#28201D]">
                 {alert.request?.product_name || 'New product request'}
               </h3>
 
-              <p className="mt-1 text-sm text-gray-600">
-                Quantity: {alert.request?.quantity} {alert.request?.unit}
+              <p className="mt-2 text-sm font-semibold text-[#66534A]">
+                Quantity:{' '}
+                <span className="font-extrabold text-[#28201D]">
+                  {alert.request?.quantity} {alert.request?.unit}
+                </span>
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setAlert(null)}
-              className="text-gray-500 hover:text-gray-900"
-              aria-label="Close notification"
-            >
-              ✕
-            </button>
-          </div>
+            {/* Notification actions */}
+            <div className="mt-4 flex items-center gap-3">
+              <Link
+                href={`/seller/requests/${alert.request_id}`}
+                onClick={() => setAlert(null)}
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#B95735] px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-[#A34527]/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#A34527] hover:shadow-xl active:translate-y-0"
+              >
+                View Request →
+              </Link>
 
-          <Link
-            href={`/seller/requests/${alert.request_id}`}
-            onClick={() => setAlert(null)}
-            className="mt-4 inline-block text-sm font-semibold text-brand-primary hover:underline"
-          >
-            View request →
-          </Link>
-        </div>
+              <button
+                type="button"
+                onClick={() => setAlert(null)}
+                className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#D8C3B5] bg-[#F5EEE8] text-xl font-bold text-[#66534A] transition-colors hover:bg-[#E8D8CC] hover:text-[#28201D]"
+                aria-label="Close notification"
+              >
+                ×
+              </button>
+            </div>
+
+            <p className="mt-3 text-center text-[11px] font-semibold text-[#806D62]">
+              Just now · NearStock
+            </p>
+          </div>
+        </motion.div>
       )}
-    </>
+    </AnimatePresence>
   )
 }
