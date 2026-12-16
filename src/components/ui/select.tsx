@@ -5,17 +5,7 @@ import * as SelectPrimitive from '@radix-ui/react-select'
 import { cn } from '@/lib/utils'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 
-type SelectRootProps = React.ComponentProps<typeof SelectPrimitive.Root>
-
-function Select(props: SelectRootProps) {
-  // Radix Select defaults to modal behaviour, which can intercept outside
-  // pointer events. Non-modal mode lets users click anywhere outside to close.
-  const NonModalSelectRoot = SelectPrimitive.Root as React.ComponentType<
-    SelectRootProps & { modal?: boolean }
-  >
-
-  return <NonModalSelectRoot {...props} modal={false} />
-}
+const Select = SelectPrimitive.Root
 const SelectGroup = SelectPrimitive.Group
 const SelectValue = SelectPrimitive.Value
 
