@@ -5,7 +5,7 @@ import * as SelectPrimitive from '@radix-ui/react-select'
 import { cn } from '@/lib/utils'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 
-const Select = ({ modal = false, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) => (<SelectPrimitive.Root modal={modal} {...props} />)
+const Select = SelectPrimitive.Root
 const SelectGroup = SelectPrimitive.Group
 const SelectValue = SelectPrimitive.Value
 
@@ -125,7 +125,7 @@ const SelectItem = React.forwardRef<
         <svg className="h-3.5 w-3.5 text-brand-primary" viewBox="0 0 20 20">
           <path
             fill="currentColor"
-            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0L3.293 10a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
           />
         </svg>
       </SelectPrimitive.ItemIndicator>
