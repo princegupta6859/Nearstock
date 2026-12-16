@@ -5,7 +5,7 @@ import * as SelectPrimitive from '@radix-ui/react-select'
 import { cn } from '@/lib/utils'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 
-const Select = SelectPrimitive.Root
+const Select = ({ modal = false, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) => (<SelectPrimitive.Root modal={modal} {...props} />)
 const SelectGroup = SelectPrimitive.Group
 const SelectValue = SelectPrimitive.Value
 
@@ -20,7 +20,7 @@ const SelectTrigger = React.forwardRef<
     type="button"
     className={cn(
       'input relative w-full justify-between text-left',
-      'has-[>svg]:pr-10',
+      'pr-10',
       '[&>span]:line-clamp-1 [&>span]:text-left',
       '[&>span]:text-text-secondary',
       'data-[placeholder]:text-text-muted',
