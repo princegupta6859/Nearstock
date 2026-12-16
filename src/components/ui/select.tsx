@@ -20,7 +20,7 @@ const SelectTrigger = React.forwardRef<
     type="button"
     className={cn(
       'input relative w-full justify-between text-left',
-      'has-[>svg]:pr-10',
+      'pr-10',
       '[&>span]:line-clamp-1 [&>span]:text-left',
       '[&>span]:text-text-secondary',
       'data-[placeholder]:text-text-muted',
