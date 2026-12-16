@@ -140,12 +140,27 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
       })
     }
 
+    // Prime audio during a real user gesture; a boolean flag alone does not unlock autoplay.
     const unlockAudio = () => {
-      audioUnlockedRef.current = true
+      if (audioUnlockedRef.current) return
+      const audio = notificationAudioRef.current ?? new Audio('/sounds/nearstock-notification.wav')
+      notificationAudioRef.current = audio
+      audio.preload = 'auto'
+      audio.muted = true
+      audio.volume = 0
+      void audio.play().then(() => {
+        audio.pause()
+        audio.currentTime = 0
+        audio.muted = false
+        audio.volume = 1
+        audioUnlockedRef.current = true
+      }).catch((error) => {
+        console.warn('NearStock audio is not unlocked yet:', error)
+      })
     }
 
-    window.addEventListener('pointerdown', unlockAudio, { once: true })
-    window.addEventListener('keydown', unlockAudio, { once: true })
+    window.addEventListener('pointerdown', unlockAudio)
+    window.addEventListener('keydown', unlockAudio)
 
     const channel = supabase
       .channel(`dashboard-notifications-${user.id}`)
