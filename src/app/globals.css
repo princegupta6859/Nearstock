@@ -246,15 +246,9 @@
   }
 }
 
-/* Radix Select opens inside a Radix Popper portal. Its modal dismissable
-   layer can set pointer-events:none on body, leaving the menu usable while
-   the rest of the application appears frozen. Restore body hit-testing
-   whenever a Select popper is mounted. */
-body:has([data-radix-popper-content-wrapper]) {
-  pointer-events: auto !important;
-}
-
-/* Keep the open Select menu itself interactive above the page. */
-[data-radix-popper-content-wrapper] {
+/* Prevent Radix Select's dismissable layer from leaving the whole page
+   non-interactive after a selection. Dialog overlays still block clicks
+   visually and structurally while a dialog is open. */
+body {
   pointer-events: auto !important;
 }
