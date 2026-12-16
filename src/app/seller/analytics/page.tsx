@@ -19,7 +19,7 @@ const dateRanges = [
   { key: 'all', label: 'All time' },
 ] as const
 
-const COLORS = ['#C96B45', '#557A60', '#D69A42', '#8B817A', '#B85D3D', '#DCC8B2']
+const COLORS = ['#963D22', '#247344', '#C77A5E', '#51413A', '#7F321D', '#E8DED6']
 
 export default function SellerAnalyticsPage() {
   const [recipients, setRecipients] = React.useState<(RequestRecipient & { request?: ProductRequest })[]>([])
@@ -159,13 +159,13 @@ export default function SellerAnalyticsPage() {
         <h2 className="heading-4 mb-4">Requests & responses over time</h2>
         <ResponsiveContainer width="100%" height={280}>
           <LineChart data={timeSeries}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E8DED3" vertical={false} />
-            <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#8B817A' }} axisLine={false} tickLine={false} />
-            <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#8B817A' }} axisLine={false} tickLine={false} width={28} />
-            <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E8DED3', fontSize: 13 }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#E8DED6" vertical={false} />
+            <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#51413A' }} axisLine={false} tickLine={false} />
+            <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#51413A' }} axisLine={false} tickLine={false} width={28} />
+            <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E8DED6', fontSize: 13 }} />
             <Legend />
-            <Line type="monotone" dataKey="received" name="Requests received" stroke="#C96B45" strokeWidth={2} dot={false} />
-            <Line type="monotone" dataKey="responded" name="Responses sent" stroke="#557A60" strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="received" name="Requests received" stroke="#963D22" strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="responded" name="Responses sent" stroke="#247344" strokeWidth={2} dot={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -184,7 +184,7 @@ export default function SellerAnalyticsPage() {
                     <Cell key={i} fill={COLORS[i % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E8DED3', fontSize: 13 }} />
+                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E8DED6', fontSize: 13 }} />
                 <Legend />
               </PieChart>
             </ResponsiveContainer>
@@ -222,11 +222,11 @@ export default function SellerAnalyticsPage() {
                   },
                 ]}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E8DED3" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#8B817A' }} axisLine={false} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#8B817A' }} axisLine={false} tickLine={false} width={28} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E8DED3', fontSize: 13 }} cursor={{ fill: 'rgba(201,107,69,0.06)' }} />
-                <Bar dataKey="count" fill="#C96B45" radius={[6, 6, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E8DED6" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#51413A' }} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#51413A' }} axisLine={false} tickLine={false} width={28} />
+                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E8DED6', fontSize: 13 }} cursor={{ fill: 'rgba(150,61,34,0.06)' }} />
+                <Bar dataKey="count" fill="#963D22" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
