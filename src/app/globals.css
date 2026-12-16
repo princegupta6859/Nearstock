@@ -246,9 +246,15 @@
   }
 }
 
-/* Radix Select's dismissable layer disables pointer events on body.
-   Select content is only mounted while its menu is open, so this selector
-   restores page hit-testing for the lifetime of an open Select. */
-body:has([data-radix-select-content]) {
+/* Radix Select opens inside a Radix Popper portal. Its modal dismissable
+   layer can set pointer-events:none on body, leaving the menu usable while
+   the rest of the application appears frozen. Restore body hit-testing
+   whenever a Select popper is mounted. */
+body:has([data-radix-popper-content-wrapper]) {
+  pointer-events: auto !important;
+}
+
+/* Keep the open Select menu itself interactive above the page. */
+[data-radix-popper-content-wrapper] {
   pointer-events: auto !important;
 }
