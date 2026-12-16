@@ -5,7 +5,45 @@ import * as SelectPrimitive from '@radix-ui/react-select'
 import { cn } from '@/lib/utils'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 
-const Select = SelectPrimitive.Root
+type SelectRootProps = React.ComponentProps<typeof SelectPrimitive.Root>
+
+function Select({ open, defaultOpen, onOpenChange, ...props }: SelectRootProps) {
+  const [internalOpen, setInternalOpen] = React.useState(defaultOpen ?? false)
+  const isControlled = open !== undefined
+  const isOpen = isControlled ? open : internalOpen
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!isControlled) setInternalOpen(nextOpen)
+    onOpenChange?.(nextOpen)
+  }
+
+  React.useEffect(() => {
+    if (!isOpen) return
+
+    const handleOutsidePointerDown = (event: PointerEvent) => {
+      const target = event.target
+      if (!(target instanceof Element)) return
+
+      const clickedTrigger = target.closest('[data-radix-select-trigger]')
+      const clickedContent = target.closest('[data-radix-select-content]')
+
+      if (!clickedTrigger && !clickedContent) {
+        handleOpenChange(false)
+      }
+    }
+
+    document.addEventListener('pointerdown', handleOutsidePointerDown, true)
+    return () => document.removeEventListener('pointerdown', handleOutsidePointerDown, true)
+  }, [isOpen])
+
+  return (
+    <SelectPrimitive.Root
+      {...props}
+      open={isOpen}
+      onOpenChange={handleOpenChange}
+    />
+  )
+}
 const SelectGroup = SelectPrimitive.Group
 const SelectValue = SelectPrimitive.Value
 
@@ -29,8 +67,8 @@ const SelectTrigger = React.forwardRef<
     {...props}
   >
     {children}
-    <SelectPrimitive.Icon className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none size-4">
-      <ChevronDown />
+    <SelectPrimitive.Icon className="pointer-events-none absolute right-3 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-text-muted transition-all duration-200 data-[state=open]:rotate-180 data-[state=open]:bg-sand-100 data-[state=open]:text-brand-primary">
+      <ChevronDown className="h-4 w-4 stroke-[2.25]" />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ))
