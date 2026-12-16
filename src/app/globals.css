@@ -204,19 +204,6 @@
 
 /* Leaflet map styles */
 
-/*
- * Radix Select sets `pointer-events: none` on <body> while its popup is open.
- * If the popup unmounts mid re-render (e.g. step transitions in a wizard),
- * that inline style can be left behind, freezing every in-flow element —
- * including the wizard's Continue button. This rule restores clickability:
- * it only takes effect while Radix has actually set the lock, and Radix
- * portal content re-enables pointer-events on itself, so dropdown behaviour
- * is unaffected.
- */
-body[data-radix-select-locked][style*="pointer-events: none"] {
-  pointer-events: auto !important;
-}
-
 .leaflet-container {
   @apply rounded-card;
 }
