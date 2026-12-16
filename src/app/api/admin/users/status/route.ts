@@ -1,7 +1,9 @@
-
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+
+// This route reads the authenticated user's cookies and must run dynamically.
+export const dynamic = 'force-dynamic'
 
 export async function GET() {
   try {
