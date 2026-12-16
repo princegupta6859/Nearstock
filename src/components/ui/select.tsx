@@ -7,42 +7,14 @@ import { ChevronDown, ChevronUp } from 'lucide-react'
 
 type SelectRootProps = React.ComponentProps<typeof SelectPrimitive.Root>
 
-function Select({ open, defaultOpen, onOpenChange, ...props }: SelectRootProps) {
-  const [internalOpen, setInternalOpen] = React.useState(defaultOpen ?? false)
-  const isControlled = open !== undefined
-  const isOpen = isControlled ? open : internalOpen
+function Select(props: SelectRootProps) {
+  // Radix Select defaults to modal behaviour, which can intercept outside
+  // pointer events. Non-modal mode lets users click anywhere outside to close.
+  const NonModalSelectRoot = SelectPrimitive.Root as React.ComponentType<
+    SelectRootProps & { modal?: boolean }
+  >
 
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (!isControlled) setInternalOpen(nextOpen)
-    onOpenChange?.(nextOpen)
-  }
-
-  React.useEffect(() => {
-    if (!isOpen) return
-
-    const handleOutsidePointerDown = (event: PointerEvent) => {
-      const target = event.target
-      if (!(target instanceof Element)) return
-
-      const clickedTrigger = target.closest('[data-radix-select-trigger]')
-      const clickedContent = target.closest('[data-radix-select-content]')
-
-      if (!clickedTrigger && !clickedContent) {
-        handleOpenChange(false)
-      }
-    }
-
-    document.addEventListener('pointerdown', handleOutsidePointerDown, true)
-    return () => document.removeEventListener('pointerdown', handleOutsidePointerDown, true)
-  }, [isOpen])
-
-  return (
-    <SelectPrimitive.Root
-      {...props}
-      open={isOpen}
-      onOpenChange={handleOpenChange}
-    />
-  )
+  return <NonModalSelectRoot {...props} modal={false} />
 }
 const SelectGroup = SelectPrimitive.Group
 const SelectValue = SelectPrimitive.Value
