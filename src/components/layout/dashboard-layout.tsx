@@ -110,6 +110,9 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
 
     const supabase = createClient()
     let active = true
+    let newestNotificationId: string | null = null
+    let notificationBaselineReady = false
+    const playedNotificationIds = new Set<string>()
 
     const refreshUnreadCount = async () => {
       const { count, error } = await supabase
@@ -119,6 +122,27 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
         .eq('is_read', false)
 
       if (!error && active) setUnreadCount(count ?? 0)
+
+      // Poll the newest notification as a fallback if Realtime delivery is unavailable.
+      const { data: latest } = await supabase
+        .from('notifications')
+        .select('id, is_read')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+
+      if (!active || !latest) return
+      if (!notificationBaselineReady) {
+        newestNotificationId = latest.id
+        notificationBaselineReady = true
+      } else if (latest.id !== newestNotificationId) {
+        newestNotificationId = latest.id
+        if (!latest.is_read && !playedNotificationIds.has(latest.id)) {
+          playedNotificationIds.add(latest.id)
+          playNotificationSound()
+        }
+      }
     }
 
     const playNotificationSound = () => {
@@ -170,8 +194,11 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
         table: 'notifications',
         filter: `user_id=eq.${user.id}`,
       }, (payload) => {
-        const notification = payload.new as { is_read?: boolean }
-        if (!notification.is_read) playNotificationSound()
+        const notification = payload.new as { id: string; is_read?: boolean }
+        if (!notification.is_read && !playedNotificationIds.has(notification.id)) {
+          playedNotificationIds.add(notification.id)
+          playNotificationSound()
+        }
         void refreshUnreadCount()
       })
       .on('postgres_changes', {
@@ -187,7 +214,7 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
     void refreshUnreadCount()
     const refreshInterval = window.setInterval(() => {
       void refreshUnreadCount()
-    }, 30000)
+    }, 10000)
 
     const handleFocus = () => { void refreshUnreadCount() }
     window.addEventListener('focus', handleFocus)
