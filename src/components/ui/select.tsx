@@ -5,7 +5,14 @@ import * as SelectPrimitive from '@radix-ui/react-select'
 import { cn } from '@/lib/utils'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 
-const Select = SelectPrimitive.Root
+// Keep dropdowns non-modal so opening a select never disables pointer events
+// across the page. Radix still manages focus, keyboard navigation and dismissal.
+const Select = ({
+  modal = false,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.Root>) => (
+  <SelectPrimitive.Root modal={modal} {...props} />
+)
 const SelectGroup = SelectPrimitive.Group
 const SelectValue = SelectPrimitive.Value
 
