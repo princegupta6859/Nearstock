@@ -13,9 +13,7 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Skeleton, SkeletonCard } from '@/components/ui/skeleton'
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from '@/components/ui/select'
+import { NativeSelect } from '@/components/ui/native-select'
 import {
   fetchRequest, fetchMyBusiness, submitSellerResponse, rejectRequest,
 } from '@/lib/api'
@@ -519,16 +517,16 @@ export default function SellerRequestDetailPage() {
               />
               <div>
                 <span className="label">Availability</span>
-                <Select value={availability} onValueChange={(v) => setAvailability(v as typeof availability)}>
-                  <SelectTrigger aria-label="Availability status">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="in_stock">In stock</SelectItem>
-                    <SelectItem value="limited_stock">Limited stock</SelectItem>
-                    <SelectItem value="needs_confirmation">Confirm on call</SelectItem>
-                  </SelectContent>
-                </Select>
+                <NativeSelect
+                  value={availability}
+                  onValueChange={(v) => setAvailability(v as typeof availability)}
+                  ariaLabel="Availability status"
+                  options={[
+                    { value: 'in_stock', label: 'In stock' },
+                    { value: 'limited_stock', label: 'Limited stock' },
+                    { value: 'needs_confirmation', label: 'Confirm on call' },
+                  ]}
+                />
               </div>
             </div>
             <Input label="Brand" value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="e.g. Ashirvad" />
