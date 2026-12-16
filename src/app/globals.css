@@ -245,3 +245,10 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Radix Select v2 locks body pointer events while its popper is open.
+   Restore page hit-testing only while a Select menu is open; other dialogs
+   retain their normal modal pointer-event behaviour. */
+body:has([data-radix-select-content][data-state="open"]) {
+  pointer-events: auto !important;
+}
