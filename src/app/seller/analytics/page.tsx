@@ -7,7 +7,7 @@ import {
 } from 'recharts'
 import { Percent, Clock3, Inbox, MousePointerClick } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { NativeSelect } from '@/components/ui/native-select'
 import { fetchIncomingRequests, fetchSellerResponsesForSeller, fetchCategories } from '@/lib/api'
 import type { RequestRecipient, ProductRequest, SellerResponse, Category } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -125,16 +125,13 @@ export default function SellerAnalyticsPage() {
           <h1 className="heading-3">Analytics</h1>
           <p className="body-sm mt-1">Your business performance on NearStock — based on actual recorded events.</p>
         </div>
-        <Select value={range} onValueChange={(v) => setRange(v as typeof range)}>
-          <SelectTrigger className="w-40" aria-label="Date range">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {dateRanges.map((r) => (
-              <SelectItem key={r.key} value={r.key}>{r.label}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <NativeSelect
+          value={range}
+          onValueChange={(v) => setRange(v as typeof range)}
+          ariaLabel="Date range"
+          className="w-40"
+          options={dateRanges.map((r) => ({ value: r.key, label: r.label }))}
+        />
       </div>
 
       {/* Stats */}
