@@ -16,6 +16,7 @@ import {
   PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react'
 import { useAuth } from '@/hooks/use-auth'
+import { createClient } from '@/lib/supabase/client'
 
 const buyerNavItems = [
   { name: 'Dashboard', href: '/buyer/dashboard', icon: LayoutDashboard },
@@ -69,6 +70,9 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = React.useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
   const [scrolled, setScrolled] = React.useState(false)
+  const [unreadCount, setUnreadCount] = React.useState(0)
+  const notificationAudioRef = React.useRef<HTMLAudioElement | null>(null)
+  const audioUnlockedRef = React.useRef(false)
 
   React.useEffect(() => {
     if (loading || roleLoading) return
@@ -99,6 +103,89 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  // Keep the badge tied to the signed-in user's real unread notification rows.
+  React.useEffect(() => {
+    if (!user?.id || role === 'admin') return
+
+    const supabase = createClient()
+    let active = true
+
+    const refreshUnreadCount = async () => {
+      const { count, error } = await supabase
+        .from('notifications')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .eq('is_read', false)
+
+      if (!error && active) setUnreadCount(count ?? 0)
+    }
+
+    const playNotificationSound = () => {
+      // Sound is enabled by default; users can opt out by setting this preference to false.
+      if (window.localStorage.getItem('nearstock-seller-notification-sound') === 'false') return
+      if (!audioUnlockedRef.current) return
+
+      if (!notificationAudioRef.current) {
+        notificationAudioRef.current = new Audio('/sounds/nearstock-notification.wav')
+        notificationAudioRef.current.preload = 'auto'
+      }
+
+      const audio = notificationAudioRef.current
+      audio.pause()
+      audio.currentTime = 0
+      audio.volume = 1
+      void audio.play().catch((error) => {
+        console.warn('NearStock notification sound could not play:', error)
+      })
+    }
+
+    const unlockAudio = () => {
+      audioUnlockedRef.current = true
+    }
+
+    window.addEventListener('pointerdown', unlockAudio, { once: true })
+    window.addEventListener('keydown', unlockAudio, { once: true })
+
+    const channel = supabase
+      .channel(`dashboard-notifications-${user.id}`)
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'notifications',
+        filter: `user_id=eq.${user.id}`,
+      }, (payload) => {
+        const notification = payload.new as { is_read?: boolean }
+        if (!notification.is_read) playNotificationSound()
+        void refreshUnreadCount()
+      })
+      .on('postgres_changes', {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'notifications',
+        filter: `user_id=eq.${user.id}`,
+      }, () => {
+        void refreshUnreadCount()
+      })
+      .subscribe()
+
+    void refreshUnreadCount()
+    const refreshInterval = window.setInterval(() => {
+      void refreshUnreadCount()
+    }, 30000)
+
+    const handleFocus = () => { void refreshUnreadCount() }
+    window.addEventListener('focus', handleFocus)
+
+    return () => {
+      active = false
+      window.clearInterval(refreshInterval)
+      window.removeEventListener('focus', handleFocus)
+      window.removeEventListener('pointerdown', unlockAudio)
+      window.removeEventListener('keydown', unlockAudio)
+      void supabase.removeChannel(channel)
+    }
+  }, [user?.id, role])
 
   if (loading || roleLoading || !user || !profile || profileRole !== role) {
     return (
@@ -357,12 +444,18 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
 
           {/* Header Actions */}
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" className="relative">
+            <Link
+              href={`/${role}/notifications`}
+              aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-sand-100 hover:text-text-primary"
+            >
               <Bell className="h-5 w-5" aria-hidden="true" />
-              <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-brand-primary text-[10px] font-medium text-white flex items-center justify-center">
-                3
-              </span>
-            </Button>
+              {unreadCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-primary px-1 text-[10px] font-semibold leading-none text-white">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
+            </Link>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
