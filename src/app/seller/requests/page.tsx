@@ -6,7 +6,7 @@ import { motion } from 'framer-motion'
 import { Inbox, MapPin, Clock, ImageIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { SkeletonCard } from '@/components/ui/skeleton'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { NativeSelect } from '@/components/ui/native-select'
 import { fetchIncomingRequests, fetchCategories } from '@/lib/api'
 import type { RequestRecipient, ProductRequest, Category } from '@/lib/types'
 import { formatRelativeTime, formatTimeRemaining, cn } from '@/lib/utils'
@@ -99,17 +99,16 @@ export default function SellerRequestsPage() {
             {f.label}
           </button>
         ))}
-        <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-          <SelectTrigger className="w-48" aria-label="Filter by category">
-            <SelectValue placeholder="All categories" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All categories</SelectItem>
-            {categories.map((c) => (
-              <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <NativeSelect
+          value={categoryFilter}
+          onValueChange={setCategoryFilter}
+          ariaLabel="Filter by category"
+          className="w-48"
+          options={[
+            { value: 'all', label: 'All categories' },
+            ...categories.map((c) => ({ value: c.id, label: c.name })),
+          ]}
+        />
       </div>
 
       {loading ? (
