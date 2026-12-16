@@ -210,11 +210,11 @@ React.useEffect(() => {
           ) : (
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={stats.dailyRequests}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E8DED3" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#8B817A' }} axisLine={false} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#8B817A' }} axisLine={false} tickLine={false} width={28} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E8DED3', fontSize: 13 }} cursor={{ fill: 'rgba(201,107,69,0.06)' }} />
-                <Bar dataKey="count" name="Requests" fill="#C96B45" radius={[6, 6, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E8DED6" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#51413A' }} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#51413A' }} axisLine={false} tickLine={false} width={28} />
+                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E8DED6', fontSize: 13 }} cursor={{ fill: 'rgba(150,61,34,0.06)' }} />
+                <Bar dataKey="count" name="Requests" fill="#963D22" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
