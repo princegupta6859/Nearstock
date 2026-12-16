@@ -110,7 +110,7 @@ export default function BusinessProfilePage() {
       try {
         const [biz, cats, myCats, radius] = await Promise.all([
           fetchMyBusiness(),
-          fetchCategories(false),
+          fetchCategories(true),
           fetchMyCategories(),
           fetchMyServiceArea(),
         ])
