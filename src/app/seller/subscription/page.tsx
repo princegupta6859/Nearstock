@@ -150,10 +150,10 @@ export default function SellerSubscriptionPage() {
           <Sparkles className="h-4 w-4" />
           NEARSTOCK PRO
         </div>
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+        <h1 className="text-3xl font-bold tracking-tight text-text-primary">
           Subscription & Billing
         </h1>
-        <p className="mt-2 text-gray-600">
+        <p className="mt-2 text-text-secondary">
           Manage your seller access and grow your business with NearStock.
         </p>
       </div>
@@ -170,30 +170,30 @@ export default function SellerSubscriptionPage() {
         </div>
       )}
 
-      <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+      <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <p className="text-sm text-gray-500">Business account</p>
-            <h2 className="mt-1 text-xl font-semibold text-gray-900">
+            <p className="text-sm text-text-muted">Business account</p>
+            <h2 className="mt-1 text-xl font-semibold text-text-primary">
               {data?.business.business_name || 'Your business'}
             </h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-text-muted">
               Approval status: {data?.business.verification_status || 'Unknown'}
             </p>
           </div>
 
-          <div className="rounded-xl bg-gray-50 px-5 py-4 sm:min-w-52">
-            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+          <div className="rounded-xl bg-card px-5 py-4 sm:min-w-52">
+            <p className="text-xs font-medium uppercase tracking-wide text-text-muted">
               Current access
             </p>
-            <p className="mt-1 text-lg font-bold text-gray-900">
+            <p className="mt-1 text-lg font-bold text-text-primary">
               {isTrialActive
                 ? 'Free trial'
                 : isSubscriptionActive
                   ? 'NearStock Pro'
                   : 'No active access'}
             </p>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-text-muted">
               {isTrialActive
                 ? `${daysRemaining} day${daysRemaining === 1 ? '' : 's'} remaining`
                 : isSubscriptionActive && paidEnd
@@ -245,7 +245,7 @@ export default function SellerSubscriptionPage() {
         )}
 
         {!isTrialActive && !isSubscriptionActive && (
-          <div className="mt-6 rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
+          <div className="mt-6 rounded-xl border border-border bg-card p-4 text-sm text-text-secondary">
             Your subscription does not currently provide seller access.
             Your business profile and saved data remain in your account.
           </div>
@@ -284,12 +284,12 @@ export default function SellerSubscriptionPage() {
 
       <section className="grid gap-6 lg:grid-cols-5">
         <div className="lg:col-span-2">
-          <div className="h-full rounded-2xl bg-gray-950 p-7 text-white">
+          <div className="h-full rounded-2xl bg-brown-900 p-7 text-white">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
               <Crown className="h-6 w-6" />
             </div>
             <h2 className="mt-5 text-2xl font-bold">NearStock Pro</h2>
-            <p className="mt-2 text-sm leading-6 text-gray-300">
+            <p className="mt-2 text-sm leading-6 text-sand-300">
               Everything your business needs to connect with nearby buyers and
               manage product enquiries.
             </p>
@@ -298,23 +298,23 @@ export default function SellerSubscriptionPage() {
               {features.map((feature) => (
                 <div key={feature} className="flex items-start gap-3 text-sm">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                  <span className="text-gray-200">{feature}</span>
+                  <span className="text-sand-200">{feature}</span>
                 </div>
               ))}
             </div>
 
-            <div className="mt-8 flex items-center gap-2 border-t border-white/10 pt-5 text-sm text-gray-300">
+            <div className="mt-8 flex items-center gap-2 border-t border-white/10 pt-5 text-sm text-sand-300">
               <ShieldCheck className="h-5 w-5 text-emerald-400" />
               Your business data stays saved if access expires.
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-7 shadow-sm lg:col-span-3">
-          <h2 className="text-xl font-bold text-gray-900">
+        <div className="rounded-2xl border border-border bg-card p-7 shadow-sm lg:col-span-3">
+          <h2 className="text-xl font-bold text-text-primary">
             {isSubscriptionActive ? 'Explore billing options' : 'Choose your plan'}
           </h2>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-text-muted">
             One plan. Choose the billing period that works for you.
           </p>
 
@@ -325,14 +325,14 @@ export default function SellerSubscriptionPage() {
               className={`rounded-xl border p-5 text-left transition ${
                 selectedCycle === 'monthly'
                   ? 'border-emerald-600 bg-emerald-50 ring-1 ring-emerald-600'
-                  : 'border-gray-200 hover:border-gray-400'
+                  : 'border-border hover:border-brand-primary'
               }`}
             >
-              <p className="font-semibold text-gray-900">Monthly</p>
-              <p className="mt-3 text-3xl font-bold text-gray-900">
+              <p className="font-semibold text-text-primary">Monthly</p>
+              <p className="mt-3 text-3xl font-bold text-text-primary">
                 ₹{monthlyPrice.toLocaleString('en-IN')}
               </p>
-              <p className="mt-1 text-sm text-gray-500">per month</p>
+              <p className="mt-1 text-sm text-text-muted">per month</p>
             </button>
 
             <button
@@ -341,17 +341,17 @@ export default function SellerSubscriptionPage() {
               className={`relative rounded-xl border p-5 text-left transition ${
                 selectedCycle === 'yearly'
                   ? 'border-emerald-600 bg-emerald-50 ring-1 ring-emerald-600'
-                  : 'border-gray-200 hover:border-gray-400'
+                  : 'border-border hover:border-brand-primary'
               }`}
             >
               <span className="absolute right-3 top-3 rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-800">
                 Save ₹998
               </span>
-              <p className="font-semibold text-gray-900">Yearly</p>
-              <p className="mt-3 text-3xl font-bold text-gray-900">
+              <p className="font-semibold text-text-primary">Yearly</p>
+              <p className="mt-3 text-3xl font-bold text-text-primary">
                 ₹{yearlyPrice.toLocaleString('en-IN')}
               </p>
-              <p className="mt-1 text-sm text-gray-500">per year</p>
+              <p className="mt-1 text-sm text-text-muted">per year</p>
             </button>
           </div>
 
@@ -382,7 +382,7 @@ export default function SellerSubscriptionPage() {
             </p>
           )}
 
-          <p className="mt-4 text-center text-xs text-gray-500">
+          <p className="mt-4 text-center text-xs text-text-muted">
             Displayed prices are proposed plan prices. No real payment is
             available in this demo.
           </p>
