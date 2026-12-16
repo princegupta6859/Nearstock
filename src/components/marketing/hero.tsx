@@ -4,23 +4,6 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { MapPin, Search, Store, ArrowRight, Bell, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-
-const categories = [
-  { value: 'hardware-plumbing', label: 'Hardware & Plumbing' },
-  { value: 'electrical', label: 'Electrical' },
-  { value: 'automobile-parts', label: 'Automobile Parts' },
-  { value: 'industrial-supplies', label: 'Industrial Supplies' },
-  { value: 'tools-machinery', label: 'Tools & Machinery' },
-  { value: 'construction-materials', label: 'Construction Materials' },
-]
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -41,7 +24,7 @@ export function Hero() {
       />
 
       <div className="container-main section grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-16">
-        {/* Left: Copy + Search */}
+        {/* Left: Copy + primary actions */}
         <div>
           <motion.div
             initial="hidden"
@@ -80,50 +63,6 @@ export function Hero() {
                 </Button>
               </Link>
             </motion.div>
-
-            {/* Search interface */}
-            <motion.div variants={fadeUp} className="card mt-10 p-4 sm:p-5">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  window.location.href = '/buyer/new-request'
-                }}
-                className="grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]"
-              >
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" aria-hidden="true" />
-                  <Input
-                    placeholder="What are you looking for? e.g. CPVC pipe elbow"
-                    className="pl-10"
-                    aria-label="Product name"
-                  />
-                </div>
-                <Select>
-                  <SelectTrigger className="w-full sm:w-44" aria-label="Category">
-                    <SelectValue placeholder="Category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((c) => (
-                      <SelectItem key={c.value} value={c.value}>
-                        {c.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Input
-                  placeholder="Greater Noida"
-                  className="w-full sm:w-40"
-                  aria-label="Location"
-                  defaultValue="Greater Noida"
-                />
-                <Button type="submit" aria-label="Search for product">
-                  Search
-                </Button>
-              </form>
-              <p className="caption mt-3">
-                Free to use · No account needed to browse · Responses from verified local sellers
-              </p>
-            </motion.div>
           </motion.div>
         </div>
 
@@ -156,7 +95,7 @@ export function Hero() {
               { angle: 216, label: 'Singh Electric', available: true },
               { angle: 288, label: 'Aggarwal Tools', available: false },
             ].map((shop, i) => {
-              const radius = 42 // percentage
+              const radius = 42
               const radian = (shop.angle * Math.PI) / 180
               const x = 50 + radius * Math.cos(radian)
               const y = 50 + radius * Math.sin(radian)
