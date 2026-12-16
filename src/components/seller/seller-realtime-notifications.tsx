@@ -25,7 +25,7 @@ export default function SellerRealtimeNotifications() {
 
   // Play the custom NearStock notification sound
   const playNotificationSound = React.useCallback(async () => {
-    if (localStorage.getItem(SOUND_STORAGE_KEY) !== 'true') {
+    if (localStorage.getItem(SOUND_STORAGE_KEY) === 'false') {
       return false
     }
 
