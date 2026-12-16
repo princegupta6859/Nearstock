@@ -246,9 +246,9 @@
   }
 }
 
-/* Radix Select v2 locks body pointer events while its popper is open.
-   Restore page hit-testing only while a Select menu is open; other dialogs
-   retain their normal modal pointer-event behaviour. */
-body:has([data-radix-select-content][data-state="open"]) {
+/* Radix Select's dismissable layer disables pointer events on body.
+   Select content is only mounted while its menu is open, so this selector
+   restores page hit-testing for the lifetime of an open Select. */
+body:has([data-radix-select-content]) {
   pointer-events: auto !important;
 }
