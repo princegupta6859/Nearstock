@@ -16,6 +16,7 @@ import { fetchCategories, createProductRequest, uploadRequestImage } from '@/lib
 import type { Category } from '@/lib/types'
 import { UNIT_OPTIONS } from '@/lib/utils'
 import { cn } from '@/lib/utils'
+import { detectProductCategory } from '@/lib/category-detection'
 import { toast } from '@/components/ui/toast'
 const LocationPicker = dynamic(
   () =>
@@ -37,6 +38,7 @@ export default function NewRequestPage() {
   // Form state — shared across steps so Back/Continue never loses data
   const [productName, setProductName] = React.useState('')
   const [categoryId, setCategoryId] = React.useState('')
+  const [categoryManuallySelected, setCategoryManuallySelected] = React.useState(false)
   const [quantity, setQuantity] = React.useState('')
   const [unit, setUnit] = React.useState('')
   const [brand, setBrand] = React.useState('')
@@ -52,6 +54,15 @@ export default function NewRequestPage() {
       .then(setCategories)
       .catch(() => toast.error('Could not load categories'))
   }, [])
+
+  const detectedCategory = React.useMemo(
+    () => detectProductCategory([productName, specifications].join(' '), categories),
+    [productName, specifications, categories]
+  )
+
+  React.useEffect(() => {
+    if (!categoryManuallySelected && detectedCategory) setCategoryId(detectedCategory.id)
+  }, [categoryManuallySelected, detectedCategory])
 
   const validateStep = (s: number): boolean => {
     const errs: Record<string, string> = {}
@@ -226,7 +237,10 @@ setSubmitting(true)
               <Input
                 label="Product name"
                 value={productName}
-                onChange={(e) => setProductName(e.target.value)}
+                onChange={(e) => {
+                  setProductName(e.target.value)
+                  setCategoryManuallySelected(false)
+                }}
                 error={errors.productName}
                 placeholder="e.g. CPVC elbow 25mm, Asian Paints Primer…"
                 required
@@ -239,7 +253,7 @@ setSubmitting(true)
   <select
     id="product-category"
     value={categoryId}
-    onChange={(e) => setCategoryId(e.target.value)}
+    onChange={(e) => { setCategoryId(e.target.value); setCategoryManuallySelected(true) }}
     className="input w-full"
     aria-label="Product category"
   >
@@ -251,7 +265,7 @@ setSubmitting(true)
     ))}
   </select>
 
-  {errors.categoryId && (
+  {detectedCategory && categoryId === detectedCategory.id && !categoryManuallySelected && (\n    <p className="mt-1.5 text-xs text-text-muted">Suggested from your product name. You can change it anytime.</p>\n  )}\n\n  {errors.categoryId && (
     <p className="mt-1.5 text-sm text-error" role="alert">
       {errors.categoryId}
     </p>
