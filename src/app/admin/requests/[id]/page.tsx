@@ -166,7 +166,7 @@ const [statusMessage, setStatusMessage] = React.useState('')
               setNewStatus(e.target.value)
               setStatusMessage('')
             }}
-            className="flex-1 rounded-lg border border-border bg-white px-3 py-2 text-sm text-text-primary"
+            className="flex-1 rounded-lg border border-border bg-card px-3 py-2 text-sm text-text-primary"
           >
             <option value="submitted">Submitted</option>
             <option value="sent_to_sellers">Sent to sellers</option>
@@ -202,12 +202,12 @@ const [statusMessage, setStatusMessage] = React.useState('')
         <h2 className="text-sm font-semibold mb-3">Product information</h2>
 
         <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
-          <div className="h-40 sm:h-44 rounded-xl border border-border bg-[#FAF6EF] overflow-hidden flex items-center justify-center">
+          <div className="h-40 sm:h-44 rounded-xl border border-border bg-card overflow-hidden flex items-center justify-center">
             {request.image_url ? (
               <img
                 src={request.image_url}
                 alt={request.product_name}
-                className="h-full w-full object-contain bg-white"
+                className="h-full w-full object-contain bg-card"
               />
             ) : (
               <div className="text-center text-text-muted">
