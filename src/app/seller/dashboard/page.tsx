@@ -234,20 +234,20 @@ export default function SellerDashboardPage() {
               <BarChart data={weekData}>
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="#E8DED3"
+                  stroke="#E8DED6"
                   vertical={false}
                 />
 
                 <XAxis
                   dataKey="day"
-                  tick={{ fontSize: 12, fill: '#8B817A' }}
+                  tick={{ fontSize: 12, fill: '#51413A' }}
                   axisLine={false}
                   tickLine={false}
                 />
 
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fontSize: 12, fill: '#8B817A' }}
+                  tick={{ fontSize: 12, fill: '#51413A' }}
                   axisLine={false}
                   tickLine={false}
                   width={28}
@@ -256,23 +256,23 @@ export default function SellerDashboardPage() {
                 <Tooltip
                   contentStyle={{
                     borderRadius: 12,
-                    border: '1px solid #E8DED3',
+                    border: '1px solid #E8DED6',
                     fontSize: 13,
                   }}
-                  cursor={{ fill: 'rgba(201,107,69,0.06)' }}
+                  cursor={{ fill: 'rgba(150,61,34,0.06)' }}
                 />
 
                 <Bar
                   dataKey="requests"
                   name="Requests received"
-                  fill="#C96B45"
+                  fill="#963D22"
                   radius={[6, 6, 0, 0]}
                 />
 
                 <Bar
                   dataKey="responses"
                   name="Responses sent"
-                  fill="#557A60"
+                  fill="#247344"
                   radius={[6, 6, 0, 0]}
                 />
               </BarChart>
